@@ -1,117 +1,149 @@
-# Project Requirements Document: codeguide-starter
-
----
+# Project Requirements Document: thejoflowers-skybloom-marketplace
 
 ## 1. Project Overview
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
+The **thejoflowers-skybloom-marketplace** project is a Next.js–based starter template designed to kickstart the development of a full-stack online marketplace. It provides a ready-made foundation that includes user authentication (sign-up, sign-in, sign-out), a responsive and accessible UI (light/dark modes), a modular dashboard layout, database connectivity, and deployment configurations. By bundling these essentials into one opinionated, production-ready boilerplate, developers can skip repetitive setup tasks and focus immediately on building marketplace-specific features.
 
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
+This template is built to solve the common pain point of “rewriting the same setup over and over” whenever a new marketplace project starts. The key objectives are:
+
+• Speed: Reduce initial setup time from days to hours.  
+• Consistency: Enforce best practices in routing, styling, and data access.  
+• Maintainability: Leverage TypeScript, modular components, and clear folder structure for long-term ease of use.  
+• Deployability: Offer Docker and Vercel configurations so that teams can ship to production with minimal DevOps overhead.
+
+**Success Criteria**
+
+1. A developer can clone the repo, configure `.env` variables, and have a working app in under 30 minutes.  
+2. Core features—authentication, theming, dashboard—work reliably in both local and Vercel environments.  
+3. The template demonstrates clear code organization that new team members can understand in under an hour.
 
 ---
 
 ## 2. In-Scope vs. Out-of-Scope
 
-### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+**In-Scope (Version 1.0)**
 
-### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
+- User Authentication via Better Auth (sign-up, sign-in, sign-out).  
+- Responsive UI with Tailwind CSS and CSS variables for light/dark themes.  
+- Theme toggler using `next-themes`.  
+- Modular dashboard structure under `app/dashboard`, including sidebar navigation.  
+- Database integration: PostgreSQL + Drizzle ORM (schema and client setup).  
+- Reusable UI components via Shadcn/ui and Radix UI primitives.  
+- API routes for authentication (`app/api/auth/[...all]/route.ts`).  
+- Dockerfile and (optional) `docker-compose.yml` for containerized development.  
+- Vercel configuration for seamless deployment.  
+- Environment variable management (`.env` usage).  
+
+**Out-of-Scope (Future Phases)**
+
+- Product catalog CRUD (listing, search, filters).  
+- Shopping cart and checkout/payment integration.  
+- Order management workflows.  
+- Messaging between buyers and sellers.  
+- Admin panel with user roles and permissions.  
+- Analytics dashboards/metrics.  
+- Internationalization (i18n) or multi-language support.  
+- Automated tests (unit/integration) and CI pipelines—though recommended.  
 
 ---
 
 ## 3. User Flow
 
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
+**New Visitor to Dashboard**
 
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
+A new user lands on the homepage (`/`), sees a hero section (placeholder) with “Sign Up” and “Sign In” buttons. Clicking “Sign Up” opens the sign-up page (`/sign-up`), where the user enters email, password, and submits. The form posts to the catch-all API route under `app/api/auth/[...all]/route.ts`. On successful registration, Better Auth creates a session and redirects the user to the dashboard (`/dashboard`). The dashboard layout displays a left sidebar (Profile, Settings, etc.) and a main content area saying “Welcome to your dashboard.”
+
+**Returning User Journey**
+
+A returning user clicks “Sign In,” fills out credentials on `/sign-in`, and is authenticated via the same catch-all route. Once inside `/dashboard`, they can toggle between light/dark mode using the theme switch in the header. The sidebar allows navigation to different dashboard sections (currently placeholders). To sign out, the user clicks the “Sign Out” button, which calls the API route and returns them to the homepage in an unauthenticated state.
 
 ---
 
 ## 4. Core Features
 
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
+- **Authentication Module**: Better Auth integration for sign-up, sign-in, sign-out, session management.  
+- **Responsive Theming**: Light/dark mode support using Tailwind CSS, CSS variables, and `next-themes`.  
+- **Dashboard Layout**: Reusable layout component with sidebar and header, scoped under `app/dashboard`.  
+- **Database Layer**: PostgreSQL schema definitions (`db/schema.ts`), Drizzle ORM client (`db/index.ts`).  
+- **UI Component Library**: Shadcn/ui + Radix UI primitives (buttons, inputs, cards, etc.) in `components/ui`.  
+- **API Routing**: Next.js App Router with catch-all route `app/api/auth/[...all]/route.ts` for auth endpoints.  
+- **Containerization**: Dockerfile and optional `docker-compose.yml` for local and CI environments.  
+- **Deployment Setup**: Vercel integration via `vercel.json` or default settings.  
+- **Utility Functions**: Common helpers in `lib/utils.ts` and auth setup in `lib/auth.ts`/`lib/auth-client.ts`.  
 
 ---
 
 ## 5. Tech Stack & Tools
 
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
+- Frontend: Next.js (App Router), React, TypeScript.  
+- Styling: Tailwind CSS, CSS Variables, `next-themes`.  
+- UI Kit: Shadcn/ui built on Radix UI primitives.  
+- Authentication: Better Auth (client and server wrappers).  
+- Database & ORM: PostgreSQL + Drizzle ORM (type-safe data access).  
+- Containerization: Docker.  
+- Deployment: Vercel.  
+- Config & Env: dotenv (`.env`), Next.js env loading.  
+- Developer Tools (recommended): VS Code, ESLint, Prettier.  
+
+_No AI models or external libraries beyond those above are required in this template._
 
 ---
 
 ## 6. Non-Functional Requirements
 
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
-- **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
+- **Performance**:  
+  • First Contentful Paint (FCP) under 1s on 3G mobile.  
+  • Server-Side Rendering (SSR) for critical pages.  
+  • Caching and revalidation for static assets.
+- **Security**:  
+  • All secrets in environment variables (no hard-coded keys).  
+  • HTTPS enforcement in production.  
+  • CSRF protection on forms via Better Auth tokens.  
+  • Secure cookies (httpOnly, sameSite).
+- **Usability & Accessibility**:  
+  • WCAG-friendly component library (Shadcn/ui).  
+  • Keyboard navigation for modals, forms, toggles.  
+- **Reliability**:  
+  • 99.9% uptime in production (Vercel SLA).  
+  • Graceful error pages for 404/500 states.  
+- **Maintainability**:  
+  • Clear folder structure.  
+  • TypeScript for type safety.  
+  • Centralized styling and theme management.
 
 ---
 
 ## 7. Constraints & Assumptions
 
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
+- Requires Node.js >= 18.x and Docker installed locally.  
+- Assumes Better Auth service credentials are available and valid.  
+- PostgreSQL must be reachable via provided connection string.  
+- Vercel account set up for deployment (free tier is sufficient).  
+- No third-party payment or external marketplace services integrated yet.  
+- Assumes developer familiarity with Next.js conventions and TypeScript.
 
 ---
 
 ## 8. Known Issues & Potential Pitfalls
 
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
+1. **Theme Flash on Load**  
+   - Next-themes can cause a brief flash of the default theme.  
+   - *Mitigation:* Inline critical CSS or use `next-themes`’s built-in script to restore the last theme before hydration.
 
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
+2. **Drizzle ORM Migrations**  
+   - Schema changes require manual migration steps.  
+   - *Mitigation:* Document migration process or integrate a migration tool like `drizzle-kit`.
 
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
+3. **Authentication Rate Limits**  
+   - Better Auth providers may throttle login requests.  
+   - *Mitigation:* Implement exponential back-off or notify users after repeated failures.
 
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
+4. **Cold Starts on Vercel**  
+   - Serverless Functions may introduce latency on first request.  
+   - *Mitigation:* Use ISR (Incremental Static Regeneration) where possible or a small keep-alive ping.
 
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+5. **Environment Drift**  
+   - Local Docker setup may differ slightly from Vercel’s environment.  
+   - *Mitigation:* Align Node, OS, and Docker images; use same ENV vars and Dockerfile.
 
----
-
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+By following this PRD, an AI model or a development team can generate the exact folder structures, API handlers, component templates, and deployment scripts needed without ambiguity. All subsequent technical documents will flow naturally from these clear requirements.
